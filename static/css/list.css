@@ -1,0 +1,294 @@
+/* 유물 목록 페이지 전용 스타일 */
+
+/* 1. 목록 서브 비주얼 헤더 */
+.list-hero {
+  background-color: var(--knu-navy);
+  color: #ffffff;
+  padding: 50px 0;
+  border-bottom: 4px solid var(--gold-accent);
+}
+
+.list-hero-container h2 {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+
+.list-hero-container p {
+  color: #cbd5e0;
+  font-size: 0.95rem;
+}
+
+/* 2. 필터 및 검색 패널 */
+.filter-panel {
+  margin-top: 40px;
+  margin-bottom: 30px;
+}
+
+.filter-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  background-color: var(--bg-secondary);
+  padding: 16px 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.category-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tab-btn {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.tab-btn:hover {
+  border-color: var(--teal-primary);
+  color: var(--teal-primary);
+}
+
+.tab-btn.active {
+  background-color: var(--teal-primary);
+  border-color: var(--teal-primary);
+  color: #ffffff;
+}
+
+.list-search {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+}
+
+#list-search-input {
+  width: 100%;
+  padding: 10px 40px 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.9rem;
+}
+
+#list-search-input:focus {
+  border-color: var(--knu-blue);
+  box-shadow: 0 0 0 3px rgba(30,82,150,0.1);
+}
+
+.search-indicator {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+  pointer-events: none;
+}
+
+/* 3. 유물 카드 그리드 */
+.relic-grid-container {
+  min-height: 400px;
+}
+
+.relic-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.relic-grid-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  transition: var(--transition);
+}
+
+.relic-grid-card:hover {
+  border-color: var(--teal-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.card-img-container {
+  width: 40%;
+  position: relative;
+  background-color: var(--bg-accent);
+  overflow: hidden;
+}
+
+.card-img-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: var(--transition);
+}
+
+.relic-grid-card:hover .card-img-container img {
+  transform: scale(1.05);
+}
+
+.grid-card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background-color: var(--ar-badge);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.card-details {
+  width: 60%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-category {
+  font-size: 0.8rem;
+  color: var(--teal-primary);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.card-details h4 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.card-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+
+.card-meta-table th, .card-meta-table td {
+  font-size: 0.8rem;
+  padding: 4px 0;
+  text-align: left;
+}
+
+.card-meta-table th {
+  color: var(--text-light);
+  width: 40px;
+  font-weight: 500;
+}
+
+.card-meta-table td {
+  color: var(--text-secondary);
+}
+
+.detail-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 18px;
+  flex-grow: 1;
+}
+
+.detail-btn {
+  background-color: var(--knu-navy);
+  color: #ffffff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.relic-grid-card:hover .detail-btn {
+  background-color: var(--teal-primary);
+}
+
+/* 4. 검색 결과 없음 플레이스홀더 */
+.no-results {
+  display: none;
+  text-align: center;
+  padding: 80px 20px;
+  background-color: var(--bg-secondary);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  margin-top: 20px;
+}
+
+.no-results-icon {
+  font-size: 3.5rem;
+  margin-bottom: 15px;
+  opacity: 0.5;
+}
+
+.no-results h4 {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.no-results p {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+
+.reset-btn {
+  background-color: var(--teal-primary);
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 반응형 미디어 쿼리 */
+@media (max-width: 992px) {
+  .relic-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .filter-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .list-search {
+    max-width: 100%;
+  }
+  
+  .relic-grid-card {
+    flex-direction: column;
+  }
+  
+  .card-img-container {
+    width: 100%;
+    height: 180px;
+  }
+  
+  .card-details {
+    width: 100%;
+    padding: 20px;
+  }
+}

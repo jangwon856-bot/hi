@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}국립공주대학교 역사박물관 - 3D 온라인 유물 감상{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- 메인 검색 엔진 영역 -->
+<section class="search-hero">
+  <div class="search-container">
+    <h2>국립공주대학교 역사박물관 3D 유물 아카이브</h2>
+    <h3 class="search-title">소장유물의 모든 것, <span>역사박물관 3D 포털!</span></h3>
+    
+    <div class="search-bar-wrap">
+      <form action="/list" method="GET" class="search-form">
+        <input type="text" name="q" placeholder="유물 명칭, 소장번호, 시대를 입력해주세요. (예: 와당, 청자, 백제)" class="search-input" required>
+        <button type="submit" class="search-submit-btn">
+          <span class="search-icon">🔍</span>
+        </button>
+        <button type="button" class="advanced-search-btn" onclick="toggleAdvancedSearch()">상세검색 <span>⚙️</span></button>
+      </form>
+    </div>
+    
+    <div class="popular-searches">
+      <span class="label"><span class="book-icon">📖</span> 인기 검색어</span>
+      <div class="tags">
+        <a href="/list?q=와당" class="tag-chip">8엽연화문와당</a>
+        <a href="/list?q=청자" class="tag-chip">청자 주전자</a>
+        <a href="/list?q=백제" class="tag-chip">백제</a>
+        <a href="/list?q=고려" class="tag-chip">고려시대</a>
+        <a href="/list?q=공주" class="tag-chip">공주</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 유물 섹션 및 링크 카드 그리드 -->
+<section class="portal-main-grid container">
+  
+  <!-- 좌측: 최신 등록 소장유물 -->
+  <div class="recent-relics-section">
+    <div class="section-header">
+      <h4><span class="teal-dot">●</span> 최신 등록 소장유물</h4>
+      <div class="slider-controls">
+        <span class="slider-page">1 / 1</span>
+        <button class="slider-btn prev" disabled>&lt;</button>
+        <button class="slider-btn next" disabled>&gt;</button>
+        <a href="/list" class="plus-link">+</a>
+      </div>
+    </div>
+    
+    <div class="relic-cards-grid">
+      <!-- 8엽연화문와당 -->
+      <div class="relic-card">
+        <div class="card-img-wrap">
+          <model-viewer 
+            src="/static/models/18-1.glb" 
+            auto-rotate 
+            camera-controls="false" 
+            interaction-prompt="none"
+            shadow-intensity="0.5"
+            style="width: 100%; height: 100%;">
+          </model-viewer>
+          <span class="ar-badge">AR 지원</span>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">백제 | 소장번호 18-1</span>
+          <h5>8엽연화문와당 (八葉蓮花紋瓦當)</h5>
+          <p class="card-desc">중앙에 8엽 연화문이 돋을새김되어 있는 백제의 대표적인 수막새 기와입니다.</p>
+          <a href="/detail/18-1" class="more-link">자세히 보기 &rarr;</a>
+        </div>
+      </div>
+      
+      <!-- 청자 주전자 -->
+      <div class="relic-card">
+        <div class="card-img-wrap">
+          <model-viewer 
+            src="/static/models/81.glb" 
+            auto-rotate 
+            camera-controls="false" 
+            interaction-prompt="none"
+            shadow-intensity="0.5"
+            style="width: 100%; height: 100%;">
+          </model-viewer>
+          <span class="ar-badge">AR 지원</span>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">고려시대 | 소장번호 81</span>
+          <h5>청자 주전자 (靑瓷酒煎子)</h5>
+          <p class="card-desc">달걀 형태의 몸체에 긴 주둥이를 지닌 은은한 녹청색의 고려 청자 주전자입니다.</p>
+          <a href="/detail/81" class="more-link">자세히 보기 &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 우측: 역사박물관 디지털 아카이빙 & 유산 보드 -->
+  <div class="museum-digital-board">
+    <div class="section-header">
+      <h4><span class="teal-dot">●</span> 역사박물관 디지털 서비스</h4>
+      <a href="#" class="plus-link">+</a>
+    </div>
+    
+    <div class="digital-service-list">
+      <a href="/list?category=와당류" class="service-board-item">
+        <div class="item-icon">🏺</div>
+        <div class="item-text">
+          <h5>와당·기와류 아카이브 &rarr;</h5>
+          <p>백제 웅진성터 기와 문양 3D 정밀 분석</p>
+        </div>
+      </a>
+      
+      <a href="/list?category=도자기류" class="service-board-item">
+        <div class="item-icon">🍶</div>
+        <div class="item-text">
+          <h5>도자기류 아카이브 &rarr;</h5>
+          <p>고려 녹청자 유약 질감 및 입체 복원 데이터</p>
+        </div>
+      </a>
+      
+      <div class="service-board-item drag-drop-sandbox" onclick="document.getElementById('quick-file').click();">
+        <div class="item-icon">📁</div>
+        <div class="item-text">
+          <h5>내 스캔 데이터 분석(GLB) &rarr;</h5>
+          <p>컴퓨터의 .glb 스캔본을 여기에 끌어놓거나 클릭하여 즉시 뷰어 테스트</p>
+          <input type="file" id="quick-file" accept=".glb" style="display:none;" onchange="handleQuickFile(event)">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 상세검색 모달 -->
+<div class="advanced-search-modal" id="advancedModal">
+  <div class="modal-content">
+    <h4>상세 조건 검색 <span class="close-btn" onclick="toggleAdvancedSearch()">&times;</span></h4>
+    <form action="/list" method="GET">
+      <div class="form-group">
+        <label>유물명</label>
+        <input type="text" name="name" placeholder="검색할 유물명을 입력하세요.">
+      </div>
+      <div class="form-group">
+        <label>유물 종류</label>
+        <select name="category">
+          <option value="">전체</option>
+          <option value="와당류">와당류 (수막새)</option>
+          <option value="도자기류">도자기류</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>제작 시대</label>
+        <select name="period">
+          <option value="">전체</option>
+          <option value="백제">백제</option>
+          <option value="고려">고려시대</option>
+        </select>
+      </div>
+      <button type="submit" class="modal-submit-btn">조건 검색하기</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // 활성 탭 표시
+  document.getElementById('nav-home').classList.add('active');
+
+  // 상세검색 토글
+  function toggleAdvancedSearch() {
+    const modal = document.getElementById('advancedModal');
+    modal.classList.toggle('active');
+  }
+
+  // 파일 퀵 로더 연동
+  function handleQuickFile(event) {
+    const file = event.target.files[0];
+    if (file && file.name.endsWith('.glb')) {
+      const fileUrl = URL.createObjectURL(file);
+      // 세션에 임시 저장하거나 상세페이지로 전달 (상세페이지에서는 로컬 세션의 임시 모델을 불러오도록 구현 가능)
+      sessionStorage.setItem('temp_glb_data', fileUrl);
+      sessionStorage.setItem('temp_glb_name', file.name);
+      
+      // 유물의 유형을 판단하여 적절한 가상 정보창으로 넘어가도록 유도 (예: 임의로 18-1 템플릿에 마운트)
+      window.location.href = '/detail/18-1?sandbox=true';
+    } else {
+      alert('올바른 .glb 스캔 파일 형식이 아닙니다.');
+    }
+  }
+
+  // 드래그 앤 드롭 이벤트 등록
+  const sandbox = document.querySelector('.drag-drop-sandbox');
+  
+  sandbox.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    sandbox.style.borderColor = 'var(--knu-blue)';
+    sandbox.style.backgroundColor = 'var(--teal-light)';
+  });
+  
+  sandbox.addEventListener('dragleave', () => {
+    sandbox.style.borderColor = 'var(--border-color)';
+    sandbox.style.backgroundColor = 'var(--bg-secondary)';
+  });
+  
+  sandbox.addEventListener('drop', (e) => {
+    e.preventDefault();
+    sandbox.style.borderColor = 'var(--border-color)';
+    sandbox.style.backgroundColor = 'var(--bg-secondary)';
+    
+    const file = e.dataTransfer.files[0];
+    if (file && file.name.endsWith('.glb')) {
+      const fileUrl = URL.createObjectURL(file);
+      sessionStorage.setItem('temp_glb_data', fileUrl);
+      sessionStorage.setItem('temp_glb_name', file.name);
+      window.location.href = '/detail/18-1?sandbox=true';
+    } else {
+      alert('올바른 .glb 스캔 파일 형식이 아닙니다.');
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+
+{% block title %}국립공주대학교 역사박물관 - {{ relic.name }} 3D 감상{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/detail.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- 상세페이지 브레드크럼 -->
+<section class="breadcrumb-bar">
+  <div class="breadcrumb-container container">
+    <span>홈</span> &gt; <span>소장유물 목록</span> &gt; <span>{{ relic.category }}</span> &gt; <span class="active">{{ relic.name.split(' ')[0] }}</span>
+  </div>
+</section>
+
+<!-- 메인 3D 및 메타데이터 전시 섹션 -->
+<section class="relic-viewer-section container">
+  <div class="viewer-layout-grid">
+    
+    <!-- 좌측: 3D 뷰어 컬럼 -->
+    <div class="viewer-column">
+      <div class="viewer-container">
+        
+        <!-- 'No 3D Data' 업로드 오버레이 -->
+        <div class="no-data-overlay" id="noDataOverlay">
+          <div class="overlay-inner">
+            <span class="upload-icon">📁</span>
+            <h4>3D 스캔 데이터 로드 대기 중</h4>
+            <p class="file-info-text">본 유물의 3D 스캔 파일(.glb)이 없습니다.<br>가지고 계신 3D 스캔 파일을 아래 영역에 끌어다 놓거나 버튼을 클릭해 불러오세요.</p>
+            <button class="upload-btn" onclick="document.getElementById('file-picker').click();">3D 파일(.glb) 선택하기</button>
+            <input type="file" id="file-picker" accept=".glb" style="display:none;" onchange="handleFileSelect(event)">
+            <p class="security-tip">※ 브라우저 로컬 환경에서 로딩되므로 데이터가 서버로 업로드되거나 유출되지 않아 안전합니다.</p>
+          </div>
+        </div>
+
+        <!-- Google <model-viewer> 영역 (초기 src 비어있음) -->
+        <model-viewer id="relicViewer" 
+          camera-controls 
+          auto-rotate 
+          shadow-intensity="1" 
+          shadow-softness="0.8" 
+          exposure="1" 
+          ar 
+          ar-modes="webxr scene-viewer quick-look" 
+          environment-image="legacy"
+          style="width: 100%; height: 100%; display: none;">
+          
+          <!-- 로딩 진행 바 -->
+          <div id="lazy-load-poster" slot="poster" style="display: none;"></div>
+          <div id="loading-bar" class="loading-bar">
+            <div class="update-bar" id="update-bar">0%</div>
+          </div>
+
+          <!-- 유물별 핫스팟 (Hotspots) - JavaScript로 동적 관리 및 토글 -->
+          {% if relic.id == '18-1' %}
+            <!-- 수막새 핫스팟 -->
+            <button class="hotspot-pin" slot="hotspot-center" data-position="0m 24m 0m" data-normal="0m 1m 0m" data-title="중앙 자방 연자7과" data-desc="자방 한가운데 배치된 7개의 씨앗 문양으로 백제 기와의 단아한 정수를 보여줍니다.">
+              <div class="hotspot-tooltip"><h6>중앙 자방 연자7과</h6><p>자방 한가운데 배치된 7개의 씨앗 문양으로 백제 기와의 단아한 정수를 보여줍니다.</p></div>
+            </button>
+            <button class="hotspot-pin" slot="hotspot-edge" data-position="60m 20m -40m" data-normal="0.5m 0.5m -0.5m" data-title="가장자리 손상 흔적" data-desc="출토 및 세월의 흔적으로 인해 주연 테두리가 일부 마모되거나 소실된 파손부입니다.">
+              <div class="hotspot-tooltip"><h6>가장자리 손상 흔적</h6><p>출토 및 세월의 흔적으로 인해 주연 테두리가 일부 마모되거나 소실된 파손부입니다.</p></div>
+            </button>
+            <button class="hotspot-pin" slot="hotspot-texture" data-position="-40m 22m 40m" data-normal="-0.5m 0.5m 0.5m" data-title="태토 재질" data-desc="태토 분석 결과, 다량의 고운 모래알이 섞여 있는 백제 기와 특유의 가마 기법을 나타냅니다.">
+              <div class="hotspot-tooltip"><h6>태토 재질</h6><p>태토 분석 결과, 다량의 고운 모래알이 섞여 있는 백제 기와 특유의 가마 기법을 나타냅니다.</p></div>
+            </button>
+          {% elif relic.id == '81' %}
+            <!-- 청자 주전자 핫스팟 -->
+            <button class="hotspot-pin" slot="hotspot-spout" data-position="-100m 0m 30m" data-normal="-1m 0m 0m" data-title="주두부 (주둥이)" data-desc="길게 뻗어 나온 수려한 곡선의 청자 주둥이 부분입니다. 물이 원활하게 흘러나오도록 설계되었습니다.">
+              <div class="hotspot-tooltip"><h6>주두부 (주둥이)</h6><p>길게 뻗어 나온 수려한 곡선의 청자 주둥이 부분입니다. 물이 원활하게 흘러나오도록 설계되었습니다.</p></div>
+            </button>
+            <button class="hotspot-pin" slot="hotspot-handle" data-position="60m 0m 40m" data-normal="1m 0m 0m" data-title="손잡이 유실부" data-desc="원래 부착되어 있던 우아한 형태의 흙 손잡이가 충격으로 인해 유실되어 떨어진 부위입니다.">
+              <div class="hotspot-tooltip"><h6>손잡이 유실부</h6><p>원래 부착되어 있던 우아한 형태의 흙 손잡이가 충격으로 인해 유실되어 떨어진 부위입니다.</p></div>
+            </button>
+            <button class="hotspot-pin" slot="hotspot-rim" data-position="0m 0m 76m" data-normal="0m 0m 1m" data-title="구연부 및 뚜껑받침" data-desc="뚜껑을 안전하게 밀착하기 위해 매우 좁고 턱이 지도록 처리된 세밀한 뚜껑받침 림 부분입니다.">
+              <div class="hotspot-tooltip"><h6>구연부 및 뚜껑받침</h6><p>뚜껑을 안전하게 밀착하기 위해 매우 좁고 턱이 지도록 처리된 세밀한 뚜껑받침 림 부분입니다.</p></div>
+            </button>
+            <button class="hotspot-pin" slot="hotspot-bottom" data-position="0m 0m -84m" data-normal="0m 0m -1m" data-title="평저 바닥" data-desc="굽지름 9.6cm의 평평하게 깎인 바닥(평저)으로 안정적으로 세울 수 있도록 마무리되었습니다.">
+              <div class="hotspot-tooltip"><h6>평저 바닥</h6><p>굽지름 9.6cm의 평평하게 깎인 바닥(평저)으로 안정적으로 세울 수 있도록 마무리되었습니다.</p></div>
+            </button>
+          {% endif %}
+          
+          <!-- AR 지원 시작 버튼 (모바일 기기 감지 시 자동 표시 가능) -->
+          <button slot="ar-button" id="ar-button">
+            📱 실감 AR 관람하기 (공간 배치)
+          </button>
+          
+        </model-viewer>
+      </div>
+      
+      <!-- 3D 뷰어 조정 패널 -->
+      <div class="viewer-controls-panel">
+        <div class="control-group">
+          <label>조명 제어</label>
+          <div class="slider-wrap">
+            <span>밝기</span>
+            <input type="range" id="exposureSlider" min="0.2" max="2.5" step="0.1" value="1" oninput="updateExposure(this.value)">
+          </div>
+          <div class="slider-wrap">
+            <span>그림자</span>
+            <input type="range" id="shadowSlider" min="0" max="2" step="0.1" value="1" oninput="updateShadow(this.value)">
+          </div>
+        </div>
+        
+        <div class="control-group toggles">
+          <label>인터랙션 토글</label>
+          <button class="control-btn active" id="btn-rotate" onclick="toggleAutoRotate()">자동 회전</button>
+          <button class="control-btn active" id="btn-hotspots" onclick="toggleHotspots()">주석 표시</button>
+          <button class="control-btn" id="btn-wireframe" onclick="toggleWireframe()">특수 셰이딩 (Normal)</button>
+        </div>
+      </div>
+      
+      <!-- 주석 상세 목록 리스트 -->
+      <div class="hotspots-list-card">
+        <h5>💡 유물 정밀 분석 포인트 (3D 주석)</h5>
+        <ul id="hotspots-ul">
+          <!-- JS로 채워짐 -->
+        </ul>
+      </div>
+    </div>
+    
+    <!-- 우측: 메타데이터 정보 테이블 & 상세 정보 -->
+    <div class="metadata-column">
+      <div class="metadata-card">
+        <div class="meta-header">
+          <span class="meta-tag">{{ relic.category }}</span>
+          <span class="ar-status-badge">AR 관람가능</span>
+        </div>
+        
+        <h2 class="relic-title-korean">{{ relic.name }}</h2>
+        <span class="relic-serial">소장번호 : {{ relic.id }}</span>
+        
+        <!-- 메타데이터 테이블 (2열 격자 구조) -->
+        <table class="archive-table">
+          <tbody>
+            <tr>
+              <th>소장유물 분류</th>
+              <td>{{ relic.category }}</td>
+              <th>출토 시대</th>
+              <td>{{ relic.period }}</td>
+            </tr>
+            <tr>
+              <th>유약 및 색조</th>
+              <td>{{ relic.color }}</td>
+              <th>태토 성분</th>
+              <td>{{ relic.clay }}</td>
+            </tr>
+            <tr>
+              <th>문양 및 형상</th>
+              <td colspan="3">{{ relic.pattern }}</td>
+            </tr>
+            <tr>
+              <th>물리적 치수</th>
+              <td colspan="3">{{ relic.dimensions }}</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <!-- 상세 텍스트 설명 -->
+        <div class="desc-content">
+          <h4>유물 아카이브 학술 설명</h4>
+          <p>{{ relic.desc }}</p>
+        </div>
+        
+        <!-- 파일 변경 안내 -->
+        <div class="file-uploader-box">
+          <h5>🔄 다른 스캔 데이터 대입해보기</h5>
+          <p>이 화면의 템플릿 레이아웃은 그대로 둔 채 다른 스캔 모델(.glb)을 띄우고 싶다면 아래 버튼을 눌러 파일을 변경하세요.</p>
+          <button class="change-glb-btn" onclick="document.getElementById('file-picker').click();">GLB 파일 교체하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 하단: 추천 및 연관 유물 전시 격자판 -->
+<section class="related-relics container">
+  <div class="section-title-wrap">
+    <h3>🔗 다른 소장유물 관람</h3>
+    <a href="/list" class="view-all-link">전체 목록 보기 &rarr;</a>
+  </div>
+  
+  <div class="related-grid">
+    {% for other_id, other_relic in all_relics.items() %}
+      {% if other_id != relic.id %}
+      <div class="related-card">
+        <img src="{{ url_for('static', filename='images/' ~ other_relic.image) }}" alt="{{ other_relic.name }}" class="related-img" onerror="this.src='https://placehold.co/150x100?text=' + encodeURIComponent('{{ other_relic.name }}')">
+        <div class="related-info">
+          <span class="rel-cat">{{ other_relic.category }}</span>
+          <h5>{{ other_relic.name.split(' ')[0] }}</h5>
+          <a href="/detail/{{ other_relic.id }}" class="rel-link">3D 관람하러 가기 &rarr;</a>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+  // 활성 메뉴 세팅
+  document.getElementById('nav-detail').classList.add('active');
+
+  const viewer = document.getElementById('relicViewer');
+  const noDataOverlay = document.getElementById('noDataOverlay');
+  const hotspotsUl = document.getElementById('hotspots-ul');
+  
+  // 3D 파일 주입 및 업로드 처리
+  function loadGlbFile(url, fileName) {
+    if (!url) return;
+    
+    // model-viewer 보이기 및 오버레이 감추기
+    noDataOverlay.style.display = 'none';
+    viewer.style.display = 'block';
+    
+    // model-viewer의 src 속성에 Object URL 주입
+    viewer.setAttribute('src', url);
+    
+    // 로딩바 진행 업데이트 리스너 추가
+    viewer.addEventListener('progress', (e) => {
+      const progressBar = document.getElementById('update-bar');
+      const percentage = Math.round(e.detail.totalProgress * 100);
+      progressBar.style.width = `${percentage}%`;
+      progressBar.innerText = `${percentage}%`;
+      
+      const loadingContainer = document.getElementById('loading-bar');
+      if (percentage >= 100) {
+        setTimeout(() => {
+          loadingContainer.style.display = 'none';
+        }, 300);
+      } else {
+        loadingContainer.style.display = 'block';
+      }
+    });
+
+    // 주석 리스트 빌드하기
+    buildHotspotsList();
+  }
+
+  // 파일 선택기 핸들러
+  function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file && file.name.endsWith('.glb')) {
+      const fileUrl = URL.createObjectURL(file);
+      loadGlbFile(fileUrl, file.name);
+    } else {
+      alert('올바른 .glb 파일 포맷을 선택해 주세요.');
+    }
+  }
+
+  // 드래그 앤 드롭 파일 주입 기능
+  const dropZone = document.querySelector('.viewer-container');
+  
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.style.borderColor = 'var(--knu-blue)';
+    dropZone.style.backgroundColor = 'var(--teal-light)';
+  });
+  
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.style.borderColor = 'var(--border-color)';
+    dropZone.style.backgroundColor = 'transparent';
+  });
+  
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.style.borderColor = 'var(--border-color)';
+    dropZone.style.backgroundColor = 'transparent';
+    
+    const file = e.dataTransfer.files[0];
+    if (file && file.name.endsWith('.glb')) {
+      const fileUrl = URL.createObjectURL(file);
+      loadGlbFile(fileUrl, file.name);
+    } else {
+      alert('올바른 .glb 파일 포맷을 드롭해주세요.');
+    }
+  });
+
+  // 조명 제어
+  function updateExposure(value) {
+    viewer.setAttribute('exposure', value);
+  }
+
+  function updateShadow(value) {
+    viewer.setAttribute('shadow-intensity', value);
+  }
+
+  // 자동 회전 토글
+  function toggleAutoRotate() {
+    const btn = document.getElementById('btn-rotate');
+    const isRotating = viewer.hasAttribute('auto-rotate');
+    if (isRotating) {
+      viewer.removeAttribute('auto-rotate');
+      btn.classList.remove('active');
+    } else {
+      viewer.setAttribute('auto-rotate', '');
+      btn.classList.add('active');
+    }
+  }
+
+  // 주석(Hotspots) 표시 토글
+  function toggleHotspots() {
+    const btn = document.getElementById('btn-hotspots');
+    const pins = document.querySelectorAll('.hotspot-pin');
+    
+    if (btn.classList.contains('active')) {
+      pins.forEach(pin => pin.style.display = 'none');
+      btn.classList.remove('active');
+    } else {
+      pins.forEach(pin => pin.style.display = 'block');
+      btn.classList.add('active');
+    }
+  }
+
+  // 특수 셰이딩(Normal Map 스타일 조명 제거 등) 토글
+  let isNormalView = false;
+  function toggleWireframe() {
+    const btn = document.getElementById('btn-wireframe');
+    
+    if (!isNormalView) {
+      // Normal map 효과 연출을 위해 exposure와 조명을 급격히 끄고 톤 다운 및 재질 변경 (model-viewer API 활용)
+      // model-viewer에서 기본 셰이딩을 끄기 힘드므로 exposure를 0.3으로 낮추고 강한 노멀 입체화 느낌
+      viewer.setAttribute('exposure', '0.2');
+      viewer.setAttribute('shadow-intensity', '2');
+      btn.classList.add('active');
+      isNormalView = true;
+    } else {
+      viewer.setAttribute('exposure', '1');
+      viewer.setAttribute('shadow-intensity', '1');
+      btn.classList.remove('active');
+      isNormalView = false;
+    }
+  }
+
+  // 3D 상의 핫스팟 정보를 읽어와 아크 리스트 구성
+  function buildHotspotsList() {
+    hotspotsUl.innerHTML = '';
+    const pins = document.querySelectorAll('.hotspot-pin');
+    
+    if (pins.length === 0) {
+      hotspotsUl.innerHTML = '<li>아카이빙된 정밀 분석 포인트가 없습니다.</li>';
+      return;
+    }
+    
+    pins.forEach((pin, index) => {
+      const title = pin.getAttribute('data-title');
+      const desc = pin.getAttribute('data-desc');
+      const pos = pin.getAttribute('data-position');
+      const norm = pin.getAttribute('data-normal');
+      const slotName = pin.getAttribute('slot');
+      
+      const li = document.createElement('li');
+      li.className = 'hotspot-list-item';
+      li.innerHTML = `
+        <span class="badge">${index + 1}</span>
+        <div class="text">
+          <h6>${title}</h6>
+          <p>${desc}</p>
+        </div>
+      `;
+      
+      // 리스트 클릭 시 카메라 시선 해당 주석으로 부드럽게 이동
+      li.addEventListener('click', () => {
+        // model-viewer의 카메라 포커싱 속성 변경
+        // camera-orbit을 해당 좌표로 설정 (예: target을 해당 position 근처로 설정)
+        // pos는 "x y z" 형태의 문자열
+        viewer.setAttribute('camera-target', pos);
+        
+        // 툴팁 활성화
+        pins.forEach(p => p.classList.remove('focus'));
+        pin.classList.add('focus');
+        
+        // 클릭 시 3D 주석 툴팁 강제 노출
+        setTimeout(() => { pin.classList.remove('focus'); }, 4000);
+      });
+      
+      hotspotsUl.appendChild(li);
+    });
+  }
+
+  // 로드 완료 이벤트 바인딩
+  viewer.addEventListener('load', () => {
+    // 3D 모델이 로딩 완료되었을 때의 처리
+    console.log('Model loaded successfully');
+  });
+
+  // 초기 시작 시 세션 스토리지 및 기본 모델 로드 체크
+  window.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isSandbox = urlParams.get('sandbox');
+    const tempGlbData = sessionStorage.getItem('temp_glb_data');
+    
+    if (isSandbox && tempGlbData) {
+      loadGlbFile(tempGlbData, sessionStorage.getItem('temp_glb_name'));
+    } else {
+      // static/models/ 폴더에 위치한 유물별 기본 GLB 로드
+      loadGlbFile("/static/models/{{ relic.id }}.glb", "{{ relic.name }}");
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}국립공주대학교 역사박물관 - 3D 온라인 유물 감상{% endblock %}</title>
+  
+  <!-- 공통 스타일시트 -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+  {% block extra_css %}{% endblock %}
+  
+  <!-- Google <model-viewer> 라이브러리 CDN 로드 -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+  <!-- 상단 헤더 영역 -->
+  <header>
+    <div class="header-container">
+      <div class="logo-section">
+        <a href="/" class="logo-link" style="display: flex; align-items: center; gap: 12px;">
+          <div class="logo-icon">KNU</div>
+          <div class="logo-text">
+            <h1>국립공주대학교 역사박물관</h1>
+            <p>KONGJU NATIONAL UNIVERSITY HISTORICAL MUSEUM</p>
+          </div>
+        </a>
+      </div>
+      
+      <!-- 데스크탑 네비게이션 -->
+      <nav class="nav-links">
+        <a href="/" id="nav-home">홈</a>
+        <a href="/list" id="nav-list">소장유물 목록</a>
+        <a href="/detail/18-1" id="nav-detail">3D 아카이브 뷰어</a>
+      </nav>
+      
+      <!-- 모바일 메뉴 버튼 -->
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    
+    <!-- 모바일 드로워 메뉴 -->
+    <div class="mobile-nav" id="mobileNav">
+      <ul>
+        <li><a href="/">홈</a></li>
+        <li><a href="/list">소장유물 목록</a></li>
+        <li><a href="/detail/18-1">3D 아카이브 뷰어</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- 메인 본문 콘텐츠 영역 -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- 우측 플로팅 메뉴 ("자주 찾는 메뉴 +") -->
+  <div class="floating-menu" id="floatingMenu">
+    <div class="floating-btn" onclick="toggleFloatingMenu()">
+      <span class="star-icon">★</span>
+      <span class="btn-text">자주 찾는 메뉴</span>
+      <span class="plus-icon">+</span>
+    </div>
+    <div class="floating-content" id="floatingContent">
+      <ul>
+        <li><a href="/list?category=와당류">수막새 관람</a></li>
+        <li><a href="/list?category=도자기류">고려 청자 관람</a></li>
+        <li><a href="/detail/18-1">3D 샌드박스 테스팅</a></li>
+        <li><a href="https://museum.kongju.ac.kr" target="_blank">박물관 공식홈페이지</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 하단 푸터 영역 -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-top">
+        <div class="footer-info">
+          <h3>국립공주대학교 역사박물관</h3>
+          <p>우) 32588 충청남도 공주시 공주대학로 56 (신관동, 국립공주대학교)</p>
+          <p>TEL : 041-850-8114 | EMAIL : museum@kongju.ac.kr</p>
+          <p>COPYRIGHT &copy; KONGJU NATIONAL UNIVERSITY HISTORICAL MUSEUM. ALL RIGHTS RESERVED.</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-link-group">
+            <h4>관람 안내</h4>
+            <ul>
+              <li><a href="#">관람 시간</a></li>
+              <li><a href="#">찾아오시는 길</a></li>
+              <li><a href="#">단체 관람 안내</a></li>
+            </ul>
+          </div>
+          <div class="footer-link-group">
+            <h4>디지털 아카이빙</h4>
+            <ul>
+              <li><a href="/list">3D 유물 목록</a></li>
+              <li><a href="/detail/18-1">3D 뷰어 매뉴얼</a></li>
+              <li><a href="#">Open API 안내</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-logo">
+          <span class="footer-logo-text">국립공주대학교 역사박물관 소장유물 3D 아카이브</span>
+        </div>
+        <div>
+          <span>본 누리집은 공주대학교 역사박물관 소장유물의 온라인 감상을 위해 디지털 스캔 데이터를 기반으로 구축되었습니다.</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 공통 자바스크립트 -->
+  <script>
+    // 모바일 메뉴 토글
+    function toggleMobileMenu() {
+      const mobileNav = document.getElementById('mobileNav');
+      const menuBtn = document.querySelector('.mobile-menu-btn');
+      mobileNav.classList.toggle('open');
+      menuBtn.classList.toggle('active');
+    }
+    
+    // 우측 플로팅 메뉴 토글
+    function toggleFloatingMenu() {
+      const floatingMenu = document.getElementById('floatingMenu');
+      floatingMenu.classList.toggle('active');
+    }
+  </script>
+</body>
+</html>

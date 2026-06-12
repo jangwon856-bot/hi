@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}국립공주대학교 역사박물관 - 소장유물 목록{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- 목록 서브 비주얼 헤더 -->
+<section class="list-hero">
+  <div class="list-hero-container container">
+    <h2>소장유물 검색 및 아카이브</h2>
+    <p>국립공주대학교 역사박물관에서 소장 중인 다양한 유물들의 정밀 3D 스캔 데이터를 감상하세요.</p>
+  </div>
+</section>
+
+<!-- 검색 및 필터 패널 -->
+<section class="filter-panel container">
+  <div class="filter-wrapper">
+    <div class="category-tabs">
+      <button class="tab-btn active" data-category="all">전체</button>
+      <button class="tab-btn" data-category="와당류">와당·기와류</button>
+      <button class="tab-btn" data-category="도자기류">도자기류</button>
+    </div>
+    
+    <div class="list-search">
+      <input type="text" id="list-search-input" placeholder="결과 내 재검색 (유물명, 시대 등)" onkeyup="filterRelics()">
+      <span class="search-indicator">🔍</span>
+    </div>
+  </div>
+</section>
+
+<!-- 유물 카드 보드 그리드 -->
+<section class="relic-grid-container container">
+  <div class="relic-grid" id="relicGrid">
+    {% for id, relic in relics.items() %}
+    <div class="relic-grid-card" data-category="{{ relic.category }}" data-name="{{ relic.name }}" data-period="{{ relic.period }}">
+      <div class="card-img-container" style="min-height: 180px;">
+        <model-viewer 
+          src="/static/models/{{ relic.id }}.glb" 
+          auto-rotate 
+          camera-controls="false" 
+          interaction-prompt="none"
+          shadow-intensity="0.5"
+          style="width: 100%; height: 100%;">
+        </model-viewer>
+        <span class="grid-card-badge">AR</span>
+      </div>
+      <div class="card-details">
+        <span class="detail-category">{{ relic.category }} | 소장번호 {{ relic.id }}</span>
+        <h4>{{ relic.name }}</h4>
+        <table class="card-meta-table">
+          <tr>
+            <th>시대</th>
+            <td>{{ relic.period }}</td>
+          </tr>
+          <tr>
+            <th>규격</th>
+            <td>{{ relic.dimensions }}</td>
+          </tr>
+        </table>
+        <p class="detail-desc">{{ relic.desc[:75] }}...</p>
+        <a href="/detail/{{ relic.id }}" class="detail-btn">3D 관람 및 정밀 분석 &rarr;</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  
+  <!-- 검색 결과가 없을 때의 플레이스홀더 -->
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">🏺</div>
+    <h4>검색 결과에 일치하는 소장유물이 없습니다.</h4>
+    <p>단어 철자를 확인하시거나 다른 필터 카테고리를 선택해 주세요.</p>
+    <button onclick="resetFilters()" class="reset-btn">필터 초기화</button>
+  </div>
+</section>
+
+<script>
+  // 활성 탭 표시
+  document.getElementById('nav-list').classList.add('active');
+
+  // 카테고리 필터링 제어
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  let activeCategory = 'all';
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.getAttribute('data-category');
+      filterRelics();
+    });
+  });
+
+  // 유물 통합 검색 및 필터링 로직
+  function filterRelics() {
+    const searchVal = document.getElementById('list-search-input').value.toLowerCase();
+    const cards = document.querySelectorAll('.relic-grid-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const category = card.getAttribute('data-category');
+      const name = card.getAttribute('data-name').toLowerCase();
+      const period = card.getAttribute('data-period').toLowerCase();
+      
+      const matchesCategory = (activeCategory === 'all' || category.includes(activeCategory));
+      const matchesSearch = (name.includes(searchVal) || period.includes(searchVal) || category.toLowerCase().includes(searchVal));
+
+      if (matchesCategory && matchesSearch) {
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    const noResults = document.getElementById('noResults');
+    if (visibleCount === 0) {
+      noResults.style.display = 'block';
+    } else {
+      noResults.style.display = 'none';
+    }
+  }
+
+  // 필터 및 검색 리셋
+  function resetFilters() {
+    document.getElementById('list-search-input').value = '';
+    tabBtns.forEach(b => b.classList.remove('active'));
+    tabBtns[0].classList.add('active');
+    activeCategory = 'all';
+    filterRelics();
+  }
+
+  // URL에서 초기 파라미터 (q, category 등) 처리
+  window.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.get('q') || urlParams.get('name');
+    const cat = urlParams.get('category');
+    
+    if (query) {
+      document.getElementById('list-search-input').value = query;
+    }
+    
+    if (cat) {
+      tabBtns.forEach(btn => {
+        if (btn.getAttribute('data-category') === cat) {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCategory = cat;
+        }
+      });
+    }
+    
+    filterRelics();
+  });
+</script>
+{% endblock %}
